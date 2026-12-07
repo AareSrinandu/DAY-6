@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rock Paper Scissors</title>
+    <style>
+        :root {
+            color-scheme: dark;
+            font-family: Arial, sans-serif;
+            background: #101323;
+            color: #f7f7fb;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            margin: 0;
+            display: grid;
+            place-items: center;
+            padding: 24px;
+            background: radial-gradient(circle at top, #252b4c, #101323 65%);
+        }
+
+        .game {
+            width: min(100%, 520px);
+            padding: 36px;
+            text-align: center;
+            background: #1b2038;
+            border: 1px solid #343b5d;
+            border-radius: 24px;
+            box-shadow: 0 24px 70px #0006;
+            animation: arrive 500ms ease-out both;
+        }
+
+        @keyframes arrive {
+            from { opacity: 0; transform: translateY(18px) scale(0.98); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        h1 {
+            margin: 0 0 8px;
+            font-size: clamp(2rem, 8vw, 2.8rem);
+        }
+
+        .subtitle {
+            margin: 0 0 28px;
+            color: #b7bdd8;
+        }
+
+        .scoreboard {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 28px;
+            margin: 0 auto 28px;
+        }
+
+        .score {
+            min-width: 90px;
+            font-size: 2.4rem;
+            font-weight: 700;
+        }
+
+        .score.bump {
+            animation: score-bump 350ms ease-out;
+        }
+
+        @keyframes score-bump {
+            50% { transform: scale(1.2); color: #b7aaff; }
+        }
+
+        .score-label {
+            display: block;
+            margin-top: 4px;
+            color: #b7bdd8;
+            font-size: 0.85rem;
+            font-weight: 400;
+        }
+
+        .versus {
+            color: #838baa;
+            font-weight: 700;
+        }
+
+        .choices {
+            display: flex;
+            justify-content: center;
+            gap: 14px;
+        }
+
+        .choice {
+            width: 88px;
+            height: 88px;
+            border: 2px solid #495276;
+            border-radius: 20px;
+            background: #292f4d;
+            color: inherit;
+            font-size: 2.5rem;
+            cursor: pointer;
+            transition: transform 150ms ease, background 150ms ease, border-color 150ms ease;
+        }
+
+        .choice:hover,
+        .choice:focus-visible {
+            transform: translateY(-4px);
+            border-color: #9c8cff;
+            background: #353c61;
+            outline: none;
+        }
+
+        .choice:active {
+            transform: scale(0.96);
+        }
+
+        .arena {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 30px;
+            margin: 26px 0 8px;
+        }
+
+        .fighter {
+            min-width: 100px;
+            color: #b7bdd8;
+            font-size: 0.85rem;
+        }
+
+        .hand {
+            display: block;
+            margin-top: 8px;
+            font-size: 3rem;
+            line-height: 1.2;
+        }
+
+        .hand.reveal {
+            animation: reveal 650ms ease-in-out;
+        }
+
+        .hand.computer.reveal {
+            animation-name: reveal-computer;
+        }
+
+        @keyframes reveal {
+            0%, 100% { transform: translateY(0) rotate(0); }
+            25%, 75% { transform: translateY(-12px) rotate(-18deg); }
+            50% { transform: translateY(0) rotate(12deg); }
+        }
+
+        @keyframes reveal-computer {
+            0%, 100% { transform: translateY(0) scaleX(-1) rotate(0); }
+            25%, 75% { transform: translateY(-12px) scaleX(-1) rotate(-18deg); }
+            50% { transform: translateY(0) scaleX(-1) rotate(12deg); }
+        }
+
+        .result {
+            min-height: 76px;
+            margin: 26px 0 14px;
+            color: #d7daf0;
+            line-height: 1.6;
+        }
+
+        .result strong {
+            display: block;
+            color: #fff;
+            font-size: 1.2rem;
+        }
+
+        .result strong.win { color: #82e6b0; }
+        .result strong.loss { color: #ff9aab; }
+        .result strong.tie { color: #ffe08a; }
+
+        .reset {
+            border: 0;
+            padding: 10px 16px;
+            border-radius: 10px;
+            background: transparent;
+            color: #b7bdd8;
+            font: inherit;
+            cursor: pointer;
+        }
+
+        .reset:hover,
+        .reset:focus-visible {
+            color: #fff;
+            text-decoration: underline;
+        }
+
+        @media (max-width: 420px) {
+            .game {
+                padding: 28px 18px;
+            }
+
+            .choice {
+                width: 74px;
+                height: 74px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                scroll-behavior: auto !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <main class="game">
+        <h1>Rock Paper Scissors</h1>
+        <p class="subtitle">Choose your move and see if you can beat the computer.</p>
+
+        <section class="scoreboard" aria-label="Score">
+            <div class="score" id="player-score">0<span class="score-label">You</span></div>
+            <span class="versus">VS</span>
+            <div class="score" id="computer-score">0<span class="score-label">Computer</span></div>
+        </section>
+
+        <div class="choices" aria-label="Choose your move">
+            <button class="choice" type="button" data-choice="rock" aria-label="Rock" title="Rock">✊</button>
+            <button class="choice" type="button" data-choice="paper" aria-label="Paper" title="Paper">✋</button>
+            <button class="choice" type="button" data-choice="scissors" aria-label="Scissors" title="Scissors">✌️</button>
+        </div>
+
+        <section class="arena" aria-label="Round choices">
+            <div class="fighter">You<span class="hand" id="player-hand" aria-hidden="true">✊</span></div>
+            <span class="versus">VS</span>
+            <div class="fighter">Computer<span class="hand computer" id="computer-hand" aria-hidden="true">✊</span></div>
+        </section>
+
+        <p class="result" aria-live="polite">
+            <strong id="result-title">Ready?</strong>
+            <span id="result-detail">Make your move to start playing!</span>
+        </p>
+        <button class="reset" id="reset" type="button">Reset score</button>
+    </main>
+
+    <script>
+        const moves = ["rock", "paper", "scissors"];
+        const emojis = { rock: "✊", paper: "✋", scissors: "✌️" };
+        let playerScore = 0;
+        let computerScore = 0;
+
+        const playerScoreElement = document.querySelector("#player-score");
+        const computerScoreElement = document.querySelector("#computer-score");
+        const resultTitleElement = document.querySelector("#result-title");
+        const resultDetailElement = document.querySelector("#result-detail");
+        const playerHandElement = document.querySelector("#player-hand");
+        const computerHandElement = document.querySelector("#computer-hand");
+
+        function updateScore() {
+            playerScoreElement.innerHTML = `${playerScore}<span class="score-label">You</span>`;
+            computerScoreElement.innerHTML = `${computerScore}<span class="score-label">Computer</span>`;
+        }
+
+        function animateScore(element) {
+            element.classList.remove("bump");
+            void element.offsetWidth;
+            element.classList.add("bump");
+        }
+
+        function play(playerMove) {
+            if (!moves.includes(playerMove)) return;
+
+            const computerMove = moves[Math.floor(Math.random() * moves.length)];
+            let message;
+            let outcome;
+
+            if (playerMove === computerMove) {
+                message = "It's a tie!";
+                outcome = "tie";
+            } else if (
+                (playerMove === "rock" && computerMove === "scissors") ||
+                (playerMove === "paper" && computerMove === "rock") ||
+                (playerMove === "scissors" && computerMove === "paper")
+            ) {
+                playerScore += 1;
+                message = "You win this round!";
+                outcome = "win";
+            } else {
+                computerScore += 1;
+                message = "Computer wins this round!";
+                outcome = "loss";
+            }
+
+            updateScore();
+            playerHandElement.textContent = emojis[playerMove];
+            computerHandElement.textContent = emojis[computerMove];
+            [playerHandElement, computerHandElement].forEach((hand) => {
+                hand.classList.remove("reveal");
+                void hand.offsetWidth;
+                hand.classList.add("reveal");
+            });
+            resultTitleElement.textContent = message;
+            resultTitleElement.className = outcome;
+            resultDetailElement.textContent = `You chose ${playerMove} · Computer chose ${computerMove}`;
+            if (outcome === "win") animateScore(playerScoreElement);
+            if (outcome === "loss") animateScore(computerScoreElement);
+        }
+
+        document.querySelectorAll(".choice").forEach((button) => {
+            button.addEventListener("click", () => play(button.dataset.choice));
+        });
+
+        document.querySelector("#reset").addEventListener("click", () => {
+            playerScore = 0;
+            computerScore = 0;
+            updateScore();
+            resultTitleElement.textContent = "Ready?";
+            resultTitleElement.className = "";
+            resultDetailElement.textContent = "Make your move to start playing!";
+            playerHandElement.textContent = emojis.rock;
+            computerHandElement.textContent = emojis.rock;
+        });
+    </script>
+</body>
+</html>
